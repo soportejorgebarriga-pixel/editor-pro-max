@@ -21,11 +21,23 @@ import {TalkingHeadEdit} from "./templates/editing/TalkingHeadEdit";
 import {PodcastClip} from "./templates/editing/PodcastClip";
 
 // Vlogs
+import {Sketch80k, SKETCH80K_DURATION} from "./compositions/sketch/Sketch80k";
 import {VlogVolcanFuego, VLOG_VOLCAN_DURATION} from "./compositions/VlogVolcanFuego";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Folder name="Sketches">
+        <Composition
+          id="Sketch80k"
+          component={Sketch80k}
+          durationInFrames={SKETCH80K_DURATION}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+      </Folder>
+
       <Folder name="Vlogs">
         <Composition
           id="VlogVolcanFuego"
