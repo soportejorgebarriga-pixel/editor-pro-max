@@ -32,7 +32,7 @@ export const BASE_SECONDS = 61.41;
 const END_SECONDS = 3.2;
 // Blooper (interrupción para la foto) inserted in B&W right after "no tienes que hacer eso".
 export const SPLIT = 42.67; // base time where the blooper goes
-const BL_FRAMES = 216; // blooper.mp4 (3 slices of source 60.4–64.8 and 95.85–99.9 at 1.07x)
+const BL_FRAMES = 638; // blooper.mp4: llegada + petición, espera en x6, "les tomo otra", x6, regreso y remate
 const BL = BL_FRAMES / 30;
 /** base-timeline seconds → final-timeline seconds */
 const T = (t: number) => (t >= SPLIT - 1e-6 ? t + BL : t);
@@ -153,31 +153,56 @@ const Footage: React.FC<{offset?: number}> = ({offset = 0}) => {
   );
 };
 
-/** Blooper: wide two-shot in black & white, natural speed of the rest (1.07x). */
+/** Blooper: wide shot in black & white so the couple asking for the photo is visible. */
+const FF: [number, number][] = [
+  [7.757, 9.274],
+  [11.517, 13.133],
+];
 const Blooper: React.FC = () => {
   const frame = useCurrentFrame();
   const local = frame / FPS;
-  const scale = 1.2 * (1 + 0.04 * (local / BL));
-  const tx = (0.5 - 0.5) * 100;
-  const ty = (0.5 - 0.62) * 100;
+  const scale = 1.06 * (1 + 0.03 * (local / BL));
+  const ty = (0.5 - 0.56) * 100;
+  const ff = FF.find(([x, y]) => local >= x && local < y);
+  const label = interpolate(local, [0.25, 0.6, 7.4, 7.75], [0, 1, 1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
+  const labelX = interpolate(local, [0.25, 0.6], [-40, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
   return (
     <AbsoluteFill style={{overflow: "hidden", backgroundColor: "black"}}>
-      <AbsoluteFill style={{transform: `scale(${scale}) translate(${tx}%, ${ty}%)`, filter: "grayscale(1) contrast(1.18) brightness(1.03)"}}>
+      <AbsoluteFill style={{transform: `scale(${scale}) translate(0%, ${ty}%)`, filter: "grayscale(1) contrast(1.18) brightness(1.03)"}}>
         <Video src={A("blooper.mp4")} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />
       </AbsoluteFill>
-      {/* light vignette + fine grain feel */}
       <AbsoluteFill style={{background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)"}} />
+      {/* rótulo: por qué los interrumpen */}
+      <div style={{position: "absolute", left: 80, top: 270, display: "flex", gap: 20, opacity: label, transform: `translateX(${labelX}px)`}}>
+        <div style={{width: 10, background: GREEN, borderRadius: 5}} />
+        <div>
+          <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 44, color: WHITE, letterSpacing: 3, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>BLOOPER</div>
+          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>NOS PIDIERON</div>
+          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>UNA FOTO</div>
+        </div>
+      </div>
+      {/* cámara rápida */}
+      {ff ? (
+        <div style={{position: "absolute", left: 80, top: 270, fontFamily: ANTON, fontSize: 96, color: WHITE, textShadow: "0 4px 18px rgba(0,0,0,0.6)", opacity: 0.5 + 0.5 * Math.abs(Math.sin(local * 6))}}>
+          ▶▶ X6
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
 
 const BLOOPER_LINES = (): Line[] => [
-  L(0.05, "¡Tenemos que hacer", [0.05, 0.6, 0.86]),
-  L(1.25, "una pausa!", [1.29, 1.55], "pausa!"),
-  L(2.1, "Les tomamos la foto", [2.1, 2.34, 2.81, 2.96], "foto"),
-  L(3.36, "Eh, bueno…", [3.36, 3.6]),
-  L(4.9, "Son cosas que pasan", [4.9, 5.1, 5.45, 5.7]),
-  L(6.0, "en Guate", [6.0, 6.15], "Guate"),
+  L(0.1, "¡Tenemos que hacer", [0.1, 0.63, 0.84]),
+  L(1.19, "una pausa!", [1.19, 1.41], "pausa!"),
+  L(2.9, "¡Les tomamos la foto!", [2.9, 3.1, 3.4, 3.55], "foto!"),
+  L(5.5, "No, no, no", [5.5, 6.0, 6.9]),
+  L(9.4, "Les voy a tomar otra", [9.4, 9.6, 9.75, 9.85, 10.1]),
+  L(10.4, "para que salgan las dos", [10.4, 10.55, 10.7, 10.95, 11.1], "dos"),
+  L(14.9, "No, no, de nada", [14.9, 15.2, 15.6, 15.8]),
+  L(16.4, "¡Cuídense!", [16.4]),
+  L(17.4, "Eh, bueno…", [17.4, 17.7]),
+  L(19.1, "Son cosas que pasan", [19.1, 19.3, 19.6, 19.8]),
+  L(20.0, "en Guate", [20.0, 20.2], "Guate"),
 ].map((l) => ({...l, t: l.t + SPLIT, ws: l.ws.map((w) => ({...w, t: w.t + SPLIT}))}));
 
 // ---------------------------------------------------------------------------
@@ -692,6 +717,13 @@ export const Sketch80k: React.FC = () => {
           <Audio src={A(`sfx/${s}`)} volume={v} />
         </Sequence>
       ))}
+      {FF.flatMap(([x, y], k) =>
+        Array.from({length: Math.floor((y - x) / 0.12)}).map((_, j) => (
+          <Sequence key={`ff${k}-${j}`} from={split + f(x + j * 0.12)} layout="none">
+            <Audio src={A("sfx/tick.wav")} volume={0.12} />
+          </Sequence>
+        ))
+      )}
       {/* small record-stop accent on the cut into / out of the blooper */}
       <Sequence from={split} layout="none">
         <Audio src={A("sfx/tick.wav")} volume={0.25} />
