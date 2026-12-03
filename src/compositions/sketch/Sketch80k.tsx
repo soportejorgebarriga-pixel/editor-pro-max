@@ -66,15 +66,15 @@ const toSource = (t: number) => {
 
 // Crop keyframes in SOURCE time: [t, scale, cx, cy] — heads land ~y 700.
 const CROP: [number, number, number, number][] = [
-  [9.8, 2.3, 0.53, 0.695],
-  [20, 2.3, 0.43, 0.633],
-  [28, 2.0, 0.46, 0.557],
-  [36, 1.7, 0.44, 0.589],
-  [44, 1.4, 0.48, 0.626],
-  [60.5, 1.35, 0.5, 0.63],
-  [125.7, 1.3, 0.52, 0.528],
-  [140, 1.3, 0.48, 0.588],
-  [146.2, 1.3, 0.48, 0.588],
+  [9.8, 2.3, 0.53, 0.663],
+  [20, 2.3, 0.43, 0.601],
+  [28, 2.0, 0.46, 0.521],
+  [36, 1.7, 0.44, 0.546],
+  [44, 1.4, 0.48, 0.574],
+  [60.5, 1.35, 0.5, 0.576],
+  [125.7, 1.3, 0.52, 0.472],
+  [140, 1.3, 0.48, 0.532],
+  [146.2, 1.3, 0.48, 0.532],
 ];
 const cropAt = (src: number) => {
   let i = 0;
@@ -306,13 +306,12 @@ const Subtitle: React.FC<{line: Line}> = ({line}) => {
           top: 1330,
           transform: `translate(-50%, -100%) translateY(${y}px) scale(${sc})`,
           opacity: op,
-          background: "rgba(14,42,59,0.82)",
-          borderRadius: 18,
-          padding: "10px 26px 14px",
+          background: "rgba(14,42,59,0.85)",
+          borderRadius: 20,
+          padding: "14px 30px 16px",
           whiteSpace: "nowrap",
-          maxWidth: 760 + 52,
           display: "flex",
-          alignItems: "baseline",
+          alignItems: "center",
           gap: 16,
         }}
       >
@@ -325,7 +324,7 @@ const Subtitle: React.FC<{line: Line}> = ({line}) => {
                 style={{
                   fontFamily: ANTON,
                   fontSize: 88,
-                  lineHeight: 1,
+                  lineHeight: 1.12,
                   textTransform: "uppercase",
                   color: on ? GOLD : WHITE,
                   transition: "none",
@@ -336,7 +335,7 @@ const Subtitle: React.FC<{line: Line}> = ({line}) => {
             );
           }
           return (
-            <span key={i} style={{fontFamily: DMS, fontWeight: 700, fontSize: 68, lineHeight: 1.1, color: WHITE}}>
+            <span key={i} style={{fontFamily: DMS, fontWeight: 700, fontSize: 68, lineHeight: 1.25, color: WHITE}}>
               {w.w}
             </span>
           );
@@ -373,15 +372,15 @@ const Glass: React.FC<{children: React.ReactNode; width?: number; dur: number}> 
       style={{
         position: "absolute",
         left: 480 - width / 2,
-        top: 260,
+        top: 240,
         width,
         opacity: p * out,
         transform: `translateY(${(1 - p) * 30}px)`,
         background: "rgba(14,42,59,0.72)",
         backdropFilter: "blur(14px)",
         border: "2px solid rgba(247,244,238,0.25)",
-        borderRadius: 28,
-        padding: "26px 34px",
+        borderRadius: 26,
+        padding: "20px 30px 22px",
         boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
       }}
     >
@@ -405,7 +404,7 @@ const HookTitle: React.FC = () => {
         </div>
         <Rise at={1.0}>
           <div style={{fontFamily: ANTON, fontSize: 92, lineHeight: 1.05, color: WHITE, textShadow: "0 6px 24px rgba(0,0,0,0.45)"}}>
-            “INVERTIDOS” EN SU NEGOCIO
+            “INVERTIDOS”…
           </div>
         </Rise>
         <Rise at={1.35}>
@@ -423,19 +422,31 @@ const Check: React.FC<{at: number}> = ({at}) => {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [f(at), f(at) + 8], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
   return (
-    <svg width={52} height={52} viewBox="0 0 52 52" style={{flexShrink: 0}}>
+    <svg width={46} height={46} viewBox="0 0 52 52" style={{flexShrink: 0}}>
       <circle cx={26} cy={26} r={24} fill={GREEN} opacity={p} />
       <path d="M14 27 L22 35 L38 18" fill="none" stroke={WHITE} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={40} strokeDashoffset={40 * (1 - p)} />
     </svg>
   );
 };
 
+const Cross: React.FC<{at: number}> = ({at}) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [f(at), f(at) + 8], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
+  return (
+    <svg width={46} height={46} viewBox="0 0 52 52" style={{flexShrink: 0}}>
+      <circle cx={26} cy={26} r={23} fill="rgba(247,244,238,0.12)" stroke={WHITE} strokeWidth={3} opacity={p} />
+      <path d="M17 17 L35 35 M35 17 L17 35" fill="none" stroke={WHITE} strokeWidth={6} strokeLinecap="round" strokeDasharray={26} strokeDashoffset={26 * (1 - p)} />
+    </svg>
+  );
+};
+
 /** List card that grows with each item. Items: [at (local s), label, value?]. */
-const ListCard: React.FC<{title?: string; items: [number, string, string?][]; dur: number; checks?: boolean; total?: [number, string]}> = ({
+const ListCard: React.FC<{title?: string; items: [number, string, string?][]; dur: number; checks?: boolean; cross?: boolean; total?: [number, string]}> = ({
   title,
   items,
   dur,
   checks = true,
+  cross = false,
   total,
 }) => {
   const frame = useCurrentFrame();
@@ -443,24 +454,24 @@ const ListCard: React.FC<{title?: string; items: [number, string, string?][]; du
   return (
     <Glass dur={dur}>
       {title ? (
-        <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 44, color: WHITE, opacity: 0.85, marginBottom: 10}}>{title}</div>
+        <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 38, lineHeight: 1.3, color: WHITE, opacity: 0.85, marginBottom: 8}}>{title}</div>
       ) : null}
       {items.map(([at, label, value], i) =>
         t >= at - 0.02 ? (
-          <Rise key={i} at={at} style={{marginTop: i ? 10 : 0}}>
-            <div style={{display: "flex", alignItems: "center", gap: 18}}>
-              {checks ? <Check at={at} /> : null}
-              <div style={{fontFamily: ANTON, fontSize: 62, color: WHITE, flex: 1, lineHeight: 1.15}}>{label}</div>
-              {value ? <div style={{fontFamily: ANTON, fontSize: 62, color: WHITE}}>{value}</div> : null}
+          <Rise key={i} at={at} style={{marginTop: i ? 6 : 0}}>
+            <div style={{display: "flex", alignItems: "center", gap: 16}}>
+              {checks ? (cross ? <Cross at={at} /> : <Check at={at} />) : null}
+              <div style={{fontFamily: ANTON, fontSize: 54, color: WHITE, flex: 1, lineHeight: 1.25}}>{label}</div>
+              {value ? <div style={{fontFamily: ANTON, fontSize: 54, color: WHITE, lineHeight: 1.25}}>{value}</div> : null}
             </div>
           </Rise>
         ) : null
       )}
       {total && t >= total[0] ? (
         <Rise at={total[0]} style={{marginTop: 14}}>
-          <div style={{borderTop: `4px solid ${GREEN}`, paddingTop: 12, display: "flex", justifyContent: "space-between"}}>
-            <div style={{fontFamily: ANTON, fontSize: 62, color: WHITE}}>TOTAL</div>
-            <div style={{fontFamily: ANTON, fontSize: 76, color: GOLD}}>{total[1]}</div>
+          <div style={{borderTop: `4px solid ${GREEN}`, marginTop: 4, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center"}}>
+            <div style={{fontFamily: ANTON, fontSize: 54, color: WHITE, lineHeight: 1.25}}>TOTAL</div>
+            <div style={{fontFamily: ANTON, fontSize: 66, color: GOLD, lineHeight: 1.2}}>{total[1]}</div>
           </div>
         </Rise>
       ) : null}
@@ -477,35 +488,20 @@ const SalesBars: React.FC<{dur: number}> = ({dur}) => {
   const eq = interpolate(t, [1.6, 1.9], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
   const Bar = ({p, label, color}: {p: number; label: string; color: string}) => (
     <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: 200}}>
-      <div style={{height: 220, display: "flex", alignItems: "flex-end"}}>
-        <div style={{width: 130, height: 200 * p, background: color, borderRadius: "12px 12px 0 0"}} />
+      <div style={{height: 150, display: "flex", alignItems: "flex-end"}}>
+        <div style={{width: 120, height: 140 * p, background: color, borderRadius: "12px 12px 0 0"}} />
       </div>
-      <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 40, color: WHITE}}>{label}</div>
+      <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 36, lineHeight: 1.3, color: WHITE}}>{label}</div>
     </div>
   );
   return (
     <Glass dur={dur} width={640}>
-      <div style={{fontFamily: ANTON, fontSize: 62, color: WHITE, marginBottom: 6}}>VENTAS DEL NEGOCIO</div>
+      <div style={{fontFamily: ANTON, fontSize: 54, lineHeight: 1.25, color: WHITE, marginBottom: 4}}>VENTAS DEL NEGOCIO</div>
       <div style={{display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 50}}>
         <Bar p={h1} label="Antes" color="rgba(247,244,238,0.55)" />
         <Bar p={h2} label="Después" color={GREEN} />
       </div>
-      <div style={{textAlign: "center", marginTop: 8, opacity: eq, fontFamily: ANTON, fontSize: 76, color: GOLD}}>= LO MISMO</div>
-    </Glass>
-  );
-};
-
-/** "Comprar cosas ≠ invertir": phrase struck through by a green line. */
-const StrikeCard: React.FC<{dur: number}> = ({dur}) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [f(1.0), f(1.0) + 9], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
-  return (
-    <Glass dur={dur} width={700}>
-      <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 44, color: WHITE, opacity: 0.85}}>Eso no es invertir:</div>
-      <div style={{position: "relative", display: "inline-block"}}>
-        <div style={{fontFamily: ANTON, fontSize: 80, color: WHITE, lineHeight: 1.1}}>COMODIDADES Y ESTÉTICA</div>
-        <div style={{position: "absolute", left: -6, top: "52%", height: 10, width: `${p * 104}%`, background: GREEN, borderRadius: 5}} />
-      </div>
+      <div style={{textAlign: "center", marginTop: 6, opacity: eq, fontFamily: ANTON, fontSize: 64, lineHeight: 1.2, color: GOLD}}>= LO MISMO</div>
     </Glass>
   );
 };
@@ -603,7 +599,7 @@ const GRAPHICS: G[] = [
     ),
   },
   {at: 12.0, dur: 4.6, el: (d) => <SalesBars dur={d} />},
-  {at: 17.8, dur: 3.9, el: (d) => <StrikeCard dur={d} />},
+  {at: 17.8, dur: 3.9, el: (d) => <ListCard dur={d} cross title="Eso no es invertir:" items={[[0.8, "SOLO COMODIDADES"], [1.6, "COSAS ESTÉTICAS"]]} />},
   {
     at: 21.8,
     dur: 6.6,
