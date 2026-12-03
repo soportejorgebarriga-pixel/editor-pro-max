@@ -153,7 +153,7 @@ const Footage: React.FC<{offset?: number}> = ({offset = 0}) => {
   );
 };
 
-/** Blooper: wide shot in black & white so the couple asking for the photo is visible. */
+/** Interrupción (blooper): wide shot in black & white so the couple asking for the photo is visible. */
 const FF: [number, number][] = [
   [7.757, 9.274],
   [11.517, 13.133],
@@ -176,9 +176,8 @@ const Blooper: React.FC = () => {
       <div style={{position: "absolute", left: 80, top: 270, display: "flex", gap: 20, opacity: label, transform: `translateX(${labelX}px)`}}>
         <div style={{width: 10, background: GREEN, borderRadius: 5}} />
         <div>
-          <div style={{fontFamily: DMS, fontWeight: 700, fontSize: 44, color: WHITE, letterSpacing: 3, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>BLOOPER</div>
-          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>NOS PIDIERON</div>
-          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>UNA FOTO</div>
+          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>PAUSA: NOS PIDIERON</div>
+          <div style={{fontFamily: ANTON, fontSize: 86, color: WHITE, lineHeight: 1.02, textShadow: "0 4px 18px rgba(0,0,0,0.6)"}}>TOMARLES UNA FOTO</div>
         </div>
       </div>
       {/* cámara rápida */}
