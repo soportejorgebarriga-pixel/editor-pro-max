@@ -30,7 +30,13 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1); // fast start, soft stop, no bounce
 
 export const BASE_SECONDS = 61.41;
 const END_SECONDS = 3.2;
-export const SKETCH80K_DURATION = f(BASE_SECONDS + END_SECONDS);
+// Blooper (interrupción para la foto) inserted in B&W right after "no tienes que hacer eso".
+export const SPLIT = 42.67; // base time where the blooper goes
+const BL_FRAMES = 216; // blooper.mp4 (3 slices of source 60.4–64.8 and 95.85–99.9 at 1.07x)
+const BL = BL_FRAMES / 30;
+/** base-timeline seconds → final-timeline seconds */
+const T = (t: number) => (t >= SPLIT - 1e-6 ? t + BL : t);
+export const SKETCH80K_DURATION = f(BASE_SECONDS + END_SECONDS) + BL_FRAMES;
 
 // ---------------------------------------------------------------------------
 // Edited timeline → source time (cuts at 1.07x). Used to follow the camera's
@@ -116,9 +122,9 @@ const shotAt = (t: number) => {
   return {shot: SHOTS[i], start: SHOTS[i].t, end: SHOTS[i + 1]?.t ?? BASE_SECONDS};
 };
 
-const Footage: React.FC = () => {
+const Footage: React.FC<{offset?: number}> = ({offset = 0}) => {
   const frame = useCurrentFrame();
-  const t = frame / FPS;
+  const t = frame / FPS + offset;
   const src = toSource(t);
   const c = cropAt(src);
   const {shot, start, end} = shotAt(t);
@@ -141,11 +147,38 @@ const Footage: React.FC = () => {
           filter: `contrast(1.06) saturate(1.1)${blur ? ` blur(${blur}px)` : ""}`,
         }}
       >
-        <Video src={A("base.mp4")} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />
+        <Video src={A("base.mp4")} muted trimBefore={f(offset)} style={{width: "100%", height: "100%", objectFit: "cover"}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
+
+/** Blooper: wide two-shot in black & white, natural speed of the rest (1.07x). */
+const Blooper: React.FC = () => {
+  const frame = useCurrentFrame();
+  const local = frame / FPS;
+  const scale = 1.2 * (1 + 0.04 * (local / BL));
+  const tx = (0.5 - 0.5) * 100;
+  const ty = (0.5 - 0.62) * 100;
+  return (
+    <AbsoluteFill style={{overflow: "hidden", backgroundColor: "black"}}>
+      <AbsoluteFill style={{transform: `scale(${scale}) translate(${tx}%, ${ty}%)`, filter: "grayscale(1) contrast(1.18) brightness(1.03)"}}>
+        <Video src={A("blooper.mp4")} muted style={{width: "100%", height: "100%", objectFit: "cover"}} />
+      </AbsoluteFill>
+      {/* light vignette + fine grain feel */}
+      <AbsoluteFill style={{background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)"}} />
+    </AbsoluteFill>
+  );
+};
+
+const BLOOPER_LINES = (): Line[] => [
+  L(0.05, "¡Tenemos que hacer", [0.05, 0.6, 0.86]),
+  L(1.25, "una pausa!", [1.29, 1.55], "pausa!"),
+  L(2.1, "Les tomamos la foto", [2.1, 2.34, 2.81, 2.96], "foto"),
+  L(3.36, "Eh, bueno…", [3.36, 3.6]),
+  L(4.9, "Son cosas que pasan", [4.9, 5.1, 5.45, 5.7]),
+  L(6.0, "en Guate", [6.0, 6.15], "Guate"),
+].map((l) => ({...l, t: l.t + SPLIT, ws: l.ws.map((w) => ({...w, t: w.t + SPLIT}))}));
 
 // ---------------------------------------------------------------------------
 // Subtitles (Estilo 1): phrase groups of words, DM Sans 68 in a navy box,
@@ -607,23 +640,46 @@ const SFX: [number, string, number][] = [
 
 export const Sketch80k: React.FC = () => {
   const baseFrames = f(BASE_SECONDS);
+  const split = f(SPLIT);
+  const endAt = baseFrames + BL_FRAMES;
+  const lines: Line[] = [
+    ...LINES.map((l) => ({...l, t: T(l.t), ws: l.ws.map((w) => ({...w, t: T(w.t)}))})),
+    ...BLOOPER_LINES(),
+  ].sort((a, b) => a.t - b.t);
   return (
     <AbsoluteFill style={{backgroundColor: "black"}}>
-      <Sequence durationInFrames={baseFrames} name="Video">
+      {/* part 1 */}
+      <Sequence durationInFrames={split} name="Video 1">
         <Footage />
       </Sequence>
-      <Audio src={A("base_voz.wav")} />
+      <Sequence durationInFrames={split} layout="none">
+        <Audio src={A("base_voz.wav")} />
+      </Sequence>
+
+      {/* blooper in B&W */}
+      <Sequence from={split} durationInFrames={BL_FRAMES} name="Blooper">
+        <Blooper />
+        <Audio src={A("blooper.wav")} />
+      </Sequence>
+
+      {/* part 2 */}
+      <Sequence from={split + BL_FRAMES} durationInFrames={baseFrames - split} name="Video 2">
+        <Footage offset={SPLIT} />
+      </Sequence>
+      <Sequence from={split + BL_FRAMES} durationInFrames={baseFrames - split} layout="none">
+        <Audio src={A("base_voz.wav")} trimBefore={split} />
+      </Sequence>
 
       {GRAPHICS.map((g, i) => (
-        <Sequence key={i} from={f(g.at)} durationInFrames={f(g.dur)} name={`G${i}`} layout="none">
+        <Sequence key={i} from={f(T(g.at))} durationInFrames={f(g.dur)} name={`G${i}`} layout="none">
           {g.el(f(g.dur))}
         </Sequence>
       ))}
 
-      {LINES.map((l, i) => {
+      {lines.map((l, i) => {
         const start = f(l.t);
-        const next = LINES[i + 1];
-        const end = next ? f(next.t) : baseFrames;
+        const next = lines[i + 1];
+        const end = next ? f(next.t) : endAt;
         return (
           <Sequence key={`s${i}`} from={start} durationInFrames={Math.max(1, end - start)} layout="none">
             <Subtitle line={l} />
@@ -632,12 +688,19 @@ export const Sketch80k: React.FC = () => {
       })}
 
       {SFX.map(([t, s, v], i) => (
-        <Sequence key={`x${i}`} from={f(t)} layout="none">
+        <Sequence key={`x${i}`} from={f(T(t))} layout="none">
           <Audio src={A(`sfx/${s}`)} volume={v} />
         </Sequence>
       ))}
+      {/* small record-stop accent on the cut into / out of the blooper */}
+      <Sequence from={split} layout="none">
+        <Audio src={A("sfx/tick.wav")} volume={0.25} />
+      </Sequence>
+      <Sequence from={split + BL_FRAMES} layout="none">
+        <Audio src={A("sfx/whoosh.wav")} volume={0.14} />
+      </Sequence>
 
-      <Sequence from={baseFrames} durationInFrames={f(END_SECONDS)} name="Cierre">
+      <Sequence from={endAt} durationInFrames={f(END_SECONDS)} name="Cierre">
         <EndCard />
       </Sequence>
     </AbsoluteFill>
