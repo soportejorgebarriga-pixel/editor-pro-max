@@ -35,8 +35,12 @@ export const SPLIT = 42.67; // base time where the blooper goes
 const BL_FRAMES = 638; // blooper.mp4: llegada + petición, espera en x6, "les tomo otra", x6, regreso y remate
 const BL = BL_FRAMES / 30;
 /** base-timeline seconds → final-timeline seconds */
-const T = (t: number) => (t >= SPLIT - 1e-6 ? t + BL : t);
-export const SKETCH80K_DURATION = f(BASE_SECONDS + END_SECONDS) + BL_FRAMES;
+// The interruption now plays at the very end (after the closing card), so the
+// main timeline is no longer shifted.
+const T = (t: number) => t;
+/** start of the B&W interruption, in seconds of the final timeline */
+const BL_START = (Math.round(BASE_SECONDS * 30) + Math.round(END_SECONDS * 30)) / 30;
+export const SKETCH80K_DURATION = Math.round(BASE_SECONDS * 30) + Math.round(END_SECONDS * 30) + BL_FRAMES;
 
 // ---------------------------------------------------------------------------
 // Edited timeline → source time (cuts at 1.07x). Used to follow the camera's
@@ -190,6 +194,12 @@ const Blooper: React.FC = () => {
   );
 };
 
+const FadeOut: React.FC<{frames: number; dur: number}> = ({frames, dur}) => {
+  const frame = useCurrentFrame();
+  const o = interpolate(frame, [dur - frames, dur - 1], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
+  return <AbsoluteFill style={{backgroundColor: "black", opacity: o}} />;
+};
+
 const BLOOPER_LINES = (): Line[] => [
   L(0.1, "¡Tenemos que hacer", [0.1, 0.63, 0.84]),
   L(1.19, "una pausa!", [1.19, 1.41], "pausa!"),
@@ -202,7 +212,7 @@ const BLOOPER_LINES = (): Line[] => [
   L(17.4, "Eh, bueno…", [17.4, 17.7]),
   L(19.1, "Son cosas que pasan", [19.1, 19.3, 19.6, 19.8]),
   L(20.0, "en Guate", [20.0, 20.2], "Guate"),
-].map((l) => ({...l, t: l.t + SPLIT, ws: l.ws.map((w) => ({...w, t: w.t + SPLIT}))}));
+].map((l) => ({...l, t: l.t + BL_START, ws: l.ws.map((w) => ({...w, t: w.t + BL_START}))}));
 
 // ---------------------------------------------------------------------------
 // Subtitles (Estilo 1): phrase groups of words, DM Sans 68 in a navy box,
@@ -660,34 +670,28 @@ const SFX: [number, string, number][] = [
 
 export const Sketch80k: React.FC = () => {
   const baseFrames = f(BASE_SECONDS);
-  const split = f(SPLIT);
-  const endAt = baseFrames + BL_FRAMES;
+  const endAt = baseFrames; // closing card starts here
+  const blStart = baseFrames + f(END_SECONDS);
+  const total = blStart + BL_FRAMES;
   const lines: Line[] = [
     ...LINES.map((l) => ({...l, t: T(l.t), ws: l.ws.map((w) => ({...w, t: T(w.t)}))})),
     ...BLOOPER_LINES(),
   ].sort((a, b) => a.t - b.t);
   return (
     <AbsoluteFill style={{backgroundColor: "black"}}>
-      {/* part 1 */}
-      <Sequence durationInFrames={split} name="Video 1">
+      {/* video principal (sin cortes por la interrupción) */}
+      <Sequence durationInFrames={baseFrames} name="Video">
         <Footage />
       </Sequence>
-      <Sequence durationInFrames={split} layout="none">
+      <Sequence durationInFrames={baseFrames} layout="none">
         <Audio src={A("base_voz.wav")} />
       </Sequence>
 
-      {/* blooper in B&W */}
-      <Sequence from={split} durationInFrames={BL_FRAMES} name="Blooper">
+      {/* interrupción en blanco y negro, al final */}
+      <Sequence from={blStart} durationInFrames={BL_FRAMES} name="Interrupción B/N">
         <Blooper />
         <Audio src={A("blooper.wav")} />
-      </Sequence>
-
-      {/* part 2 */}
-      <Sequence from={split + BL_FRAMES} durationInFrames={baseFrames - split} name="Video 2">
-        <Footage offset={SPLIT} />
-      </Sequence>
-      <Sequence from={split + BL_FRAMES} durationInFrames={baseFrames - split} layout="none">
-        <Audio src={A("base_voz.wav")} trimBefore={split} />
+        <FadeOut frames={12} dur={BL_FRAMES} />
       </Sequence>
 
       {GRAPHICS.map((g, i) => (
@@ -699,7 +703,8 @@ export const Sketch80k: React.FC = () => {
       {lines.map((l, i) => {
         const start = f(l.t);
         const next = lines[i + 1];
-        const end = next ? f(next.t) : endAt;
+        // base lines never run into the closing card; interruption lines run to the end
+        const end = l.t < BL_START ? Math.min(next && next.t < BL_START ? f(next.t) : baseFrames, baseFrames) : next ? f(next.t) : total;
         return (
           <Sequence key={`s${i}`} from={start} durationInFrames={Math.max(1, end - start)} layout="none">
             <Subtitle line={l} />
@@ -714,17 +719,14 @@ export const Sketch80k: React.FC = () => {
       ))}
       {FF.flatMap(([x, y], k) =>
         Array.from({length: Math.floor((y - x) / 0.12)}).map((_, j) => (
-          <Sequence key={`ff${k}-${j}`} from={split + f(x + j * 0.12)} layout="none">
+          <Sequence key={`ff${k}-${j}`} from={blStart + f(x + j * 0.12)} layout="none">
             <Audio src={A("sfx/tick.wav")} volume={0.12} />
           </Sequence>
         ))
       )}
-      {/* small record-stop accent on the cut into / out of the blooper */}
-      <Sequence from={split} layout="none">
+      {/* small accent on the cut into the interruption */}
+      <Sequence from={blStart} layout="none">
         <Audio src={A("sfx/tick.wav")} volume={0.25} />
-      </Sequence>
-      <Sequence from={split + BL_FRAMES} layout="none">
-        <Audio src={A("sfx/whoosh.wav")} volume={0.14} />
       </Sequence>
 
       <Sequence from={endAt} durationInFrames={f(END_SECONDS)} name="Cierre">
