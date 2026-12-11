@@ -49,21 +49,21 @@ const s = (sec: number) => Math.round(sec * FPS);
 // ---------- Plan de clips (fuente, segundo de inicio, frames en timeline) ----------
 type Clip = {src: string; at: number; from: number; to: number};
 const CLIPS: Clip[] = [
-  {src: "v62", at: 0.0, from: 0, to: 126}, // taza blanca lisa = "cualquier cosa"
-  {src: "v61", at: 0.0, from: 126, to: 192}, // anaqueles
-  {src: "v63", at: 4.5, from: 192, to: 258}, // anaquel navideño
-  {src: "v67", at: 15.5, from: 258, to: 333}, // termo en mano
-  {src: "v64", at: 2.0, from: 333, to: 408}, // taza de colores
-  {src: "v69", at: 21.5, from: 408, to: 468}, // tazas de personajes
-  {src: "v76", at: 4.4, from: 468, to: 528}, // taza de anime
-  {src: "v71", at: 13.2, from: 528, to: 582}, // taza robot
-  {src: "v74", at: 4.5, from: 582, to: 642}, // tarro dragón
-  {src: "v70", at: 1.5, from: 642, to: 702}, // botella calavera de vidrio
-  {src: "v66", at: 23.5, from: 702, to: 762}, // taza calavera
-  {src: "v65", at: 0.0, from: 762, to: 837}, // fachada "AQUÍ ES"
+  {src: "v62", at: 0.0, from: 0, to: 142}, // taza blanca lisa = "cualquier cosa"
+  {src: "v61", at: 0.0, from: 142, to: 210}, // anaqueles
+  {src: "v63", at: 4.5, from: 210, to: 278}, // anaquel navideño
+  {src: "v67", at: 15.5, from: 278, to: 335}, // termo en mano
+  {src: "v64", at: 2.0, from: 335, to: 392}, // taza de colores
+  {src: "v69", at: 21.5, from: 392, to: 442}, // tazas de personajes
+  {src: "v76", at: 4.4, from: 442, to: 492}, // taza de anime
+  {src: "v71", at: 13.2, from: 492, to: 543}, // taza robot
+  {src: "v74", at: 4.5, from: 543, to: 593}, // tarro dragón
+  {src: "v70", at: 1.5, from: 593, to: 643}, // botella calavera de vidrio
+  {src: "v66", at: 23.5, from: 643, to: 692}, // taza calavera
+  {src: "v65", at: 0.0, from: 692, to: 768}, // fachada "AQUÍ ES"
 ];
-const END_CARD = 837;
-export const DT_INTERCAMBIO_FRAMES = 960;
+const END_CARD = 768;
+export const DT_INTERCAMBIO_FRAMES = 900;
 
 // ---------- Tarjeta de video ----------
 
@@ -515,27 +515,27 @@ export const DonTazonIntercambio: React.FC = () => {
       <VideoCard />
 
       {/* Gancho */}
-      <Title from={0} to={126} line1="¿Te tocó alguien" line2="que casi no conoces?" />
-      <Stamp from={s(2.2)} to={126} />
+      <Title from={0} to={142} line1="¿Te tocó alguien" line2="que casi no conoces?" />
+      <Stamp from={s(3.1)} to={142} />
 
       {/* El secreto */}
-      <Title from={126} to={258} line1="El secreto para ganar" line2="cualquier intercambio" />
-      <Sticker from={s(6.6)} to={258} text="Piensa en lo que le gusta" icons={["heart"]} y={500} />
+      <Title from={142} to={278} line1="El secreto para ganar" line2="cualquier intercambio" />
+      <Sticker from={s(7.6)} to={278} text="Piensa en lo que le gusta" icons={["heart"]} y={500} />
 
       {/* 1. Café */}
-      <Title from={258} to={408} badge="1" line1="¿Ama el café?" line2="Taza o termo" />
-      <Sticker from={s(10.2)} to={408} text="Original" icons={["cup", "termo"]} y={500} tilt={4} />
+      <Title from={278} to={392} badge="1" line1="¿Le encanta el café?" line2="Taza o termo" />
+      <Sticker from={s(11.4)} to={392} text="Original" icons={["cup", "termo"]} y={500} tilt={4} />
 
       {/* 2. Personajes */}
-      <Title from={408} to={582} badge="2" line1="¿Fan de una peli" line2="o videojuego?" />
-      <Sticker from={s(16.8)} to={582} text="Algo de su universo" icons={["star"]} y={500} />
+      <Title from={392} to={543} badge="2" line1="¿Fan de una peli" line2="o videojuego?" />
+      <Sticker from={s(16.5)} to={543} text="Algo de su universo" icons={["star"]} y={500} />
 
       {/* 3. Curioso */}
-      <Title from={582} to={762} badge="3" line1="¿Le gusta" line2="lo curioso?" />
-      <Sticker from={s(21.6)} to={762} text="Que no ha visto en ningún lado" icons={["spark"]} y={500} tilt={3} />
+      <Title from={543} to={692} badge="3" line1="¿Le gusta" line2="lo curioso?" />
+      <Sticker from={s(20.2)} to={692} text="Que no ha visto en ningún lado" icons={["spark"]} y={500} tilt={3} />
 
       {/* Cierre */}
-      <Title from={762} to={END_CARD} line1="Dinos cuánto quieres gastar" line2="y te ayudamos" />
+      <Title from={692} to={END_CARD} line1="Dinos cuánto quieres gastar" line2="y te ayudamos" />
 
       <Subtitles />
       <EndCard />
