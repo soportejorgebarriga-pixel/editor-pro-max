@@ -54,10 +54,10 @@ const BEATS: Beat[] = [
   {from: 108, to: 168, src: "v67", at: 24.6, label: "EXCUSA #2", words: ["Porque", "me", "lo", "merezco"], accent: [3], emoji: "💅"},
   {from: 168, to: 228, src: "v77", at: 10.0, label: "EXCUSA #3", words: ["Porque", "me", "ascendieron"], accent: [2], emoji: "💼"},
   {from: 228, to: 288, src: "v63", at: 9.0, label: "EXCUSA #4", words: ["Para", "el", "intercambio"], accent: [2], emoji: "🎁"},
-  {from: 288, to: 348, src: "v65", at: 0.8, rate: 1.5, label: "EXCUSA #5", words: ["Porque", "se", "me", "olvidó", "y", "es", "mañana"], accent: [6], emoji: "😅"},
+  {from: 288, to: 405, src: "v65", at: 0.8, rate: 1.5, label: "EXCUSA #5", words: ["Porque", "se", "me", "olvidó", "y", "es", "mañana"], accent: [6], emoji: "😅"},
 ];
-const CLOSE = 348;
-export const DT_EXCUSAS_FRAMES = 468;
+const CLOSE = 405;
+export const DT_EXCUSAS_FRAMES = 540;
 
 // ---------- Video a pantalla completa con golpe de zoom ----------
 const Shot: React.FC<{b: Beat}> = ({b}) => {
@@ -181,7 +181,7 @@ const Phrase: React.FC<{b: Beat}> = ({b}) => {
 const Dots: React.FC = () => {
   const f = useCurrentFrame();
   if (f < 48 || f >= CLOSE) return null;
-  const idx = Math.floor((f - 48) / 60);
+  const idx = Math.min(4, Math.floor((f - 48) / 60));
   return (
     <div style={{position: "absolute", top: 1360, left: 0, right: 200, display: "flex", justifyContent: "center", gap: 18, paddingLeft: 100}}>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -235,7 +235,10 @@ const Close: React.FC = () => {
               transform: `scale(${q2}) rotate(-3deg)`,
             }}
           >
-            excusa usas?
+            excusa usas
+          </div>
+          <div style={{marginTop: 18, fontFamily: FREDOKA, fontWeight: 700, fontSize: 84, color: C.coal, lineHeight: 1, transform: `scale(${q2})`}}>
+            esta Navidad? <span style={{fontFamily: EMOJI}}>🎄</span>
           </div>
         </div>
         <div style={{display: "flex", gap: 26, marginTop: 50}}>
@@ -285,7 +288,8 @@ export const DonTazonExcusas: React.FC = () => {
       ))}
       <Dots />
       <Close />
-      <Audio src={staticFile("assets/dt/sfx_DT_excusas.wav")} volume={0.6} />
+      <Audio src={staticFile("assets/dt/sfx_DT_excusas.wav")} volume={0.45} />
+      <Audio src={staticFile("assets/dt/voz_DT_excusas.wav")} volume={1} />
       {/* Música: se agrega aquí si se aprueba (assets/dt/musica_DT_excusas.mp3) */}
     </AbsoluteFill>
   );
