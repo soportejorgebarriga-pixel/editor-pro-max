@@ -16,6 +16,7 @@ import {Testimonial} from "./templates/content/Testimonial";
 import {Announcement} from "./templates/promo/Announcement";
 import {BeforeAfterDemo} from "./compositions/BeforeAfterDemo";
 import {DonTazonIntercambio, DT_INTERCAMBIO_FRAMES} from "./compositions/DonTazonIntercambio";
+import {DonTazonExcusas, DT_EXCUSAS_FRAMES} from "./compositions/DonTazonExcusas";
 
 // Editing templates
 import {TalkingHeadEdit} from "./templates/editing/TalkingHeadEdit";
@@ -29,6 +30,14 @@ export const RemotionRoot: React.FC = () => {
           id="DT-Intercambio"
           component={DonTazonIntercambio}
           durationInFrames={DT_INTERCAMBIO_FRAMES}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="DT-Excusas"
+          component={DonTazonExcusas}
+          durationInFrames={DT_EXCUSAS_FRAMES}
           fps={30}
           width={1080}
           height={1920}
